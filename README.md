@@ -16,3 +16,13 @@ Meta 개발자 대시보드에서 Threads API 앱과 권한을 구성하고 장�
 
 ## PWA
 HTTPS에서 제공하면 앱 설치와 서비스워커 오프라인 셸 캐시가 동작합니다. 앱 셸 업데이트는 캐시 버전 교체, 데이터는 IndexedDB에 남습니다. `file://`로 직접 열면 PWA 설치/서비스워커를 사용할 수 없습니다.
+
+
+## 서버 동기화 (2026-12-12)
+
+- Cloudflare Worker `threads-note-sync` (https://threads-note-sync.subinan0204.workers.dev) + KV에 아카이브 JSON(게시물/답글/프로필/스냅샷/설정/동기화 기록) 1개를 저장해 PC·모바일이 공유한다.
+- Threads 토큰은 서버에 올라가지 않는다. 서버도 토큰 필드를 버린다.
+- 비밀번호는 앱 설정에서 처음 "서버에 저장"할 때 정한다. 서버에는 솔트+PBKDF2 해시만 저장되고, 한 번 정하면 잠긴다. 비밀번호를 잊으면 KV의 `auth:salt`/`auth:verifier` 키를 지워 초기화한다.
+- 비밀번호를 입력한 기기는 로컬에 보관해 시작 시 최신 서버 데이터를 자동 불러오고, 동기화 후 자동 저장한다.
+- CORS는 https://subinan0204.github.io 오리진만 허용한다.
+- Worker 코드: `worker/worker.js`, 배포: `cd worker && npx wrangler deploy`.
