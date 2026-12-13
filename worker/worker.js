@@ -47,13 +47,6 @@ export default {
         const [verifier, meta] = await Promise.all([env.ARCHIVE_KV.get('auth:verifier'), env.ARCHIVE_KV.get('archive:meta', 'json')]);
         return json(req, { ok: true, configured: !!verifier, hasArchive: !!meta, updatedAt: meta?.updatedAt || null });
       }
-      if (url.pathname === '/public' && req.method === 'GET') {
-        const archive = await env.ARCHIVE_KV.get('archive', 'json');
-        if (!archive) return json(req, { ok: false, error: 'empty' }, 404);
-        const profile = archive.profile ? { name: archive.profile.name, username: archive.profile.username, threads_biography: archive.profile.threads_biography, threads_profile_picture_url: archive.profile.threads_profile_picture_url } : null;
-        const pub = { posts: archive.posts || [], profile, snaps: archive.snaps || [], replies: archive.replies || [], settings: { keywords: archive.settings?.keywords || [] }, sync: archive.sync || null, exportedAt: archive.exportedAt, public: true };
-        return new Response(JSON.stringify(pub), { headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'public, max-age=60' } });
-      }
       if (url.pathname === '/setup' && req.method === 'POST') {
         if (await env.ARCHIVE_KV.get('auth:verifier')) return json(req, { ok: false, error: 'already-configured' }, 409);
         const body = await req.json().catch(() => null);
